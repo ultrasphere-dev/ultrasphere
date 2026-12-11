@@ -3,6 +3,7 @@ from collections.abc import Callable, Mapping
 from typing import Any, Literal
 
 import array_api_extra as xpx
+import array_api_random as xpr
 import pytest
 from array_api._2024_12 import Array, ArrayNamespaceFull
 
@@ -80,7 +81,7 @@ def test_integrate(
 @pytest.mark.parametrize("n", [3, 4, 5])
 def test_integrate_match(n: int, xp: ArrayNamespaceFull, device: Any) -> None:
     cs: list[SphericalCoordinates[Any, Any]] = [create_random(n - 1) for _ in range(4)]
-    k = xp.random.random_uniform(low=0, high=1, shape=(n,))
+    k = xpr.uniform(0, (n,), low=0, high=1, xp=xp, device=device, dtype=xp.float64)
 
     def create_f(
         c: SphericalCoordinates[TSpherical, TCartesian],

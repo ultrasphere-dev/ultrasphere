@@ -1,8 +1,8 @@
 from typing import Literal, TypeVar
 
 from array_api._2024_12 import Array
-from array_api_compat import array_namespace, to_device
-from scipy.special import hankel1, hankel2, jv, jvp, yv, yvp
+from array_api_compat import array_namespace
+from numba_bessel import h1vp, h2vp, hankel1, hankel2, jv, jvp, yv, yvp
 
 TArray = TypeVar("TArray", bound=Array)
 
@@ -54,32 +54,29 @@ def szv[TArray: Array](
             "The hyperspherical Bessel function of "
             "the first kind is not defined for negative degrees."
         )
-    if (d > 2 or type in ("h1, h2")) and derivative:
+    if xp.any(d > 2) and derivative:
         return v / z * szv(v, d, z, type=type) - szv(v + 1, d, z, type=type)
     d_half_minus_1 = d / 2 - 1
+    nu = v + d_half_minus_1
     if type == "j":
-        zv = jvp if derivative else jv
+        val = jvp(nu, z) if derivative else jv(nu, z)
     elif type == "y":
-        zv = yvp if derivative else yv
+        val = yvp(nu, z) if derivative else yv(nu, z)
     elif type == "h1":
-        if derivative:
-            raise AssertionError
-        zv = hankel1
+        val = h1vp(nu, z) if derivative else hankel1(nu, z)
     elif type == "h2":
-        if derivative:
-            raise AssertionError
-        zv = hankel2
+        val = h2vp(nu, z) if derivative else hankel2(nu, z)
+    else:
+        raise ValueError(f"Invalid type: {type}")
 
     dtype = xp.result_type(v, d, z, xp.float32)
     if type in {"h1", "h2"}:
         dtype = xp.result_type(dtype, xp.complex64)
+    if xp.isdtype(dtype, "real floating"):
+        val = xp.real(val)
     return (
-        xp.sqrt(xp.asarray(xp.pi / 2, device=z.device, dtype=dtype))
-        * xp.asarray(
-            zv(to_device(v + d_half_minus_1, "cpu"), to_device(z, "cpu")),
-            device=z.device,
-            dtype=dtype,
-        )
+        xp.sqrt(xp.asarray(xp.pi / 2, device=device, dtype=dtype))
+        * xp.astype(val, dtype)
         / (z**d_half_minus_1)
     )
 

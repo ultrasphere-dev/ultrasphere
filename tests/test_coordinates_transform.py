@@ -1,6 +1,7 @@
 from typing import Literal
 
 import array_api_extra as xpx
+import array_api_random as xpr
 import pytest
 from array_api._2024_12 import Array, ArrayNamespaceFull
 from array_api_compat import array_namespace
@@ -27,9 +28,10 @@ def to_cartesian(*, r: Array, theta: Array, phi: Array) -> tuple[Array, Array, A
     ],
 )
 def test_spherical_to_3d(shape: tuple[int, ...], xp: ArrayNamespaceFull) -> None:
-    r = xp.random.random_uniform(low=0, high=1, shape=shape)
-    theta = xp.random.random_uniform(low=0, high=xp.pi, shape=shape)
-    phi = xp.random.random_uniform(low=0, high=2 * xp.pi, shape=shape)
+    stream = xpr.RngStream(0)
+    r = xpr.uniform(stream(), shape, low=0, high=1, xp=xp, device=None, dtype=xp.float64)
+    theta = xpr.uniform(stream(), shape, low=0, high=xp.pi, xp=xp, device=None, dtype=xp.float64)
+    phi = xpr.uniform(stream(), shape, low=0, high=2 * xp.pi, xp=xp, device=None, dtype=xp.float64)
     spherical: dict[Literal["r", "theta", "phi"], Array] = {
         "r": r,
         "theta": theta,
@@ -59,9 +61,10 @@ def to_spherical(*, x: Array, y: Array, z: Array) -> tuple[Array, Array, Array]:
     ],
 )
 def test_cartesian_to_spherical_3d(shape: tuple[int, ...], xp: ArrayNamespaceFull) -> None:
-    x = xp.random.random_uniform(low=-1, high=1, shape=shape)
-    y = xp.random.random_uniform(low=-1, high=1, shape=shape)
-    z = xp.random.random_uniform(low=-1, high=1, shape=shape)
+    stream = xpr.RngStream(0)
+    x = xpr.uniform(stream(), shape, low=-1, high=1, xp=xp, device=None, dtype=xp.float64)
+    y = xpr.uniform(stream(), shape, low=-1, high=1, xp=xp, device=None, dtype=xp.float64)
+    z = xpr.uniform(stream(), shape, low=-1, high=1, xp=xp, device=None, dtype=xp.float64)
     r_expected, theta_expected, phi_expected = to_spherical(x=x, y=y, z=z)
     excepted = {"r": r_expected, "theta": theta_expected, "phi": phi_expected}
     actual = create_spherical().from_cartesian({0: x, 1: y, 2: z})
@@ -92,7 +95,7 @@ def test_cartesian_to_spherical(
     shape: tuple[int, ...],
     xp: ArrayNamespaceFull,
 ) -> None:
-    x = xp.random.random_uniform(low=-1, high=1, shape=(c.c_ndim, *shape))
+    x = xpr.uniform(0, (c.c_ndim, *shape), low=-1, high=1, xp=xp, device=None, dtype=xp.float64)
     spherical = c.from_cartesian(x)
     x_reconstructed = c.to_cartesian(spherical)
     x_reconstructed = xp.stack([x_reconstructed[key] for key in range(c.c_ndim)])  # type: ignore

@@ -92,6 +92,19 @@ wheels = [
 ]
 
 [[package]]
+name = "array-api-random"
+version = "1.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "array-api-compat" },
+    { name = "types-array-api" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/87/74/37f5f0a2c3bd5b7683b65b5e486b5ee9f3b5b892090d6964d9d5badf5509/array_api_random-1.1.0.tar.gz", hash = "sha256:1914398f4c6d4cd9cd208041dcd1b9b8906006deeb41ae6ac4c1ba3843936538", size = 19364, upload-time = "2026-12-11T14:37:12.863Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f8/d6/1c52ee54f5ea579edc0e4f47c64285d5d834359117de4d1f69abb6b71c57/array_api_random-1.1.0-py3-none-any.whl", hash = "sha256:1ec176a1e4bea545ebd67b467bf311c86f96f7d846594a4fdc3a6a688bc563f9", size = 17423, upload-time = "2026-12-11T14:37:11.69Z" },
+]
+
+[[package]]
 name = "babel"
 version = "2.18.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1151,6 +1164,20 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/be/2e/222c3a9f0c919779c7a952edac1b1181d784612c96ce177dcd5a771a319a/numba-0.68.1-cp315-cp315-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:f2170303a731542b5c16501a08b2b1cbb4596e5bb9ba6a661b65ed953e59b8a6", size = 3570103, upload-time = "2026-10-27T18:12:59.145Z" },
     { url = "https://files.pythonhosted.org/packages/2f/83/790215c294f99904634fa394ccb6407ac778e65aa10570cf891793a6bd2b/numba-0.68.1-cp315-cp315-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:674d9c19e591e4e706c85ed9c7129dfea02086096250cb957dbffb64ebf3dba4", size = 3855891, upload-time = "2026-10-27T18:13:01.146Z" },
     { url = "https://files.pythonhosted.org/packages/e6/1a/54f242debafba4187d62e79156fb02bb29311472808b9418367b0f437f29/numba-0.68.1-cp315-cp315-win_amd64.whl", hash = "sha256:bd238734c5bd4a7db5dd2e935d60dd9d485a5fa15b37396a2dd690b8b1d51742", size = 2833817, upload-time = "2026-10-27T18:13:02.834Z" },
+]
+
+[[package]]
+name = "numba-bessel"
+version = "2.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "array-api-compat" },
+    { name = "numba" },
+    { name = "numpy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/7b/94/b79d5ab04c7f897ef048f04b251408bae063d86b6addab589c82386c9ec0/numba_bessel-2.1.0.tar.gz", hash = "sha256:70e6f0e52a1f66f7776c40c65ef4b9173331b7f355314642623aaf336eabdc84", size = 73097, upload-time = "2026-12-11T13:04:06.572Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/91/9f/909f4e3e9057029c63c096de6bdade8093266f9ec9d8a58ba0165777f01e/numba_bessel-2.1.0-py3-none-any.whl", hash = "sha256:3149e1c5431d23c37ff96dc4d8a862c2f6a59760f890251602f865b1c114b50b", size = 37895, upload-time = "2026-12-11T13:04:05.439Z" },
 ]
 
 [[package]]
@@ -2216,9 +2243,11 @@ dependencies = [
     { name = "aquarel" },
     { name = "array-api-compat" },
     { name = "array-api-extra" },
+    { name = "array-api-random" },
     { name = "jacobi-poly" },
     { name = "matplotlib" },
     { name = "networkx" },
+    { name = "numba-bessel" },
     { name = "pytest-xdist" },
     { name = "rich" },
     { name = "scipy" },
@@ -2251,9 +2280,11 @@ requires-dist = [
     { name = "aquarel", specifier = ">=0.0.7" },
     { name = "array-api-compat", specifier = ">=1.12" },
     { name = "array-api-extra", specifier = ">=0.8" },
+    { name = "array-api-random", specifier = ">=1.1" },
     { name = "jacobi-poly", specifier = ">=1.0.3" },
     { name = "matplotlib", specifier = ">=3.10.3" },
     { name = "networkx", specifier = ">=3.5" },
+    { name = "numba-bessel", specifier = ">=2.1" },
     { name = "pydot", marker = "extra == 'plot'", specifier = ">=4.0.1" },
     { name = "pygraphviz", marker = "extra == 'plot'", specifier = ">=1.14" },
     { name = "pytest-xdist", specifier = ">=3.8" },

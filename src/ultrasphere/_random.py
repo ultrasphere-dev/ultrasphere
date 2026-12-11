@@ -1,9 +1,9 @@
+import math
 from collections.abc import Mapping, Sequence
 from typing import Any, Literal, overload
 
-import numpy as np
+import array_api_random as xpr
 from array_api._2024_12 import Array, ArrayNamespaceFull
-from numpy._typing import NDArray
 
 from ultrasphere._coordinates import (
     BranchingType,
@@ -17,9 +17,12 @@ def _random_sphere(
     shape: Sequence[int],
     dim: int,
     *,
+    xp: ArrayNamespaceFull,
+    device: Any,
+    dtype: Any,
     surface: bool = False,
-    rng: np.random.Generator | None = None,
-) -> NDArray[np.float64]:
+    rng: Any = None,
+) -> Array:
     r"""
     Generate random points in a unit ball / sphere.
 
@@ -29,15 +32,21 @@ def _random_sphere(
         The shape of the output array.
     dim : int
         The dimension of the hypersphere.
+    xp : ArrayNamespaceFull
+        The array namespace.
+    device : Any
+        The device.
+    dtype : Any
+        The dtype.
     surface : bool, optional
         Whether to generate points on the surface of the hypersphere,
         by default False.
-    rng : np.random.Generator | None, optional
-        The random number generator, by default None.
+    rng : Any, optional
+        The random number generator or seed, by default None.
 
     Returns
     -------
-    NDArray[np.float64]
+    Array
         The generated points.
 
     References
@@ -47,14 +56,21 @@ def _random_sphere(
     The Annals of Probability, 33. https://doi.org/10.1214/009117904000000874
 
     """
-    rng = np.random.default_rng() if rng is None else rng
-    g = rng.normal(loc=0, scale=np.sqrt(1 / 2), size=(dim, *shape))
+    stream = xpr.RngStream(rng)
+    g = xpr.normal(
+        stream(),
+        (dim, *shape),
+        scale=math.sqrt(1 / 2),
+        xp=xp,
+        device=device,
+        dtype=dtype,
+    )
     if surface:
-        result = g / np.linalg.vector_norm(g, axis=0)
+        result = g / xp.linalg.vector_norm(g, axis=0)
     else:
-        z = rng.exponential(scale=1, size=shape)[None, ...]
-        result = g / np.sqrt(np.sum(g**2, axis=0, keepdims=True) + z)
-    return np.nan_to_num(result, nan=0.0)  # not sure if nan_to_num is necessary
+        z = xpr.exponential(stream(), tuple(shape), xp=xp, device=device, dtype=dtype)[None, ...]
+        result = g / xp.sqrt(xp.sum(g**2, axis=0, keepdims=True) + z)
+    return xp.where(xp.isnan(result), xp.zeros_like(result), result)
 
 
 @overload
@@ -66,7 +82,7 @@ def random_ball(
     device: Any | None = ...,
     dtype: Any | None = ...,
     type: Literal["uniform"] = ...,
-    rng: np.random.Generator | None = ...,
+    rng: Any = ...,
     surface: bool = ...,
 ) -> Array: ...
 @overload
@@ -78,7 +94,7 @@ def random_ball(
     device: Any | None = ...,
     dtype: Any | None = ...,
     type: Literal["spherical"] = ...,
-    rng: np.random.Generator | None = ...,
+    rng: Any = ...,
     surface: Literal[False] = ...,
 ) -> Mapping[TSpherical | Literal["r"], Array]: ...
 @overload
@@ -90,7 +106,7 @@ def random_ball(
     device: Any | None = ...,
     dtype: Any | None = ...,
     type: Literal["spherical"] = ...,
-    rng: np.random.Generator | None = ...,
+    rng: Any = ...,
     surface: Literal[True] = ...,
 ) -> Mapping[TSpherical, Array]: ...
 def random_ball(
@@ -101,7 +117,7 @@ def random_ball(
     device: Any | None = None,
     dtype: Any | None = None,
     type: Literal["uniform", "spherical"] = "uniform",
-    rng: np.random.Generator | None = None,
+    rng: Any = None,
     surface: bool = False,
 ) -> Array | Mapping[TSpherical | Literal["r"], Array] | Mapping[TSpherical, Array]:
     r"""
@@ -142,50 +158,55 @@ def random_ball(
     >>> from array_api_compat import numpy as xp
     >>> import ultrasphere as us
     >>> c = us.create_standard(4)
-    >>> rng = np.random.default_rng(0)
-    >>> points_ball = random_ball(c, shape=(2,), xp=xp, rng=rng)
+    >>> points_ball = random_ball(c, shape=(2,), xp=xp, rng=0)
     >>> points_ball
-    array([[ 0.04083225, -0.08099814],
-           [ 0.20798418,  0.06431795],
-           [-0.17396442,  0.22170665],
-           [ 0.4234881 ,  0.58068866],
-           [-0.22854562, -0.77587443]])
+    array([[ 0.1514728 , -0.2987648 ],
+           [ 0.11180454, -0.49871675],
+           [-0.34273025, -0.42737876],
+           [-0.66388871, -0.05790775],
+           [-0.44639638, -0.30183354]])
     >>> xp.linalg.vector_norm(points_ball, axis=0)
-    array([0.55386242, 0.99951577])
-    >>> points_sphere = random_ball(c, shape=(2,), xp=xp, rng=rng, surface=True)
+    array([0.89046405, 0.78427559])
+    >>> points_sphere = random_ball(c, shape=(2,), xp=xp, rng=0, surface=True)
     >>> points_sphere
-    array([[-0.85238384, -0.11470655],
-           [-0.45676572, -0.38390797],
-           [-0.19953179, -0.16582762],
-           [ 0.15090863,  0.54656157],
-           [-0.04712233,  0.71639984]])
+    array([[ 0.17010547, -0.38094365],
+           [ 0.12555762, -0.63589478],
+           [-0.38488948, -0.54493442],
+           [-0.74555363, -0.07383597],
+           [-0.50130757, -0.38485647]])
     >>> xp.linalg.vector_norm(points_sphere, axis=0)
     array([1., 1.])
 
     """
-    rng = np.random.default_rng() if rng is None else rng
+    if dtype is None:
+        dtype = xp.__array_namespace_info__().default_dtypes(device=device)["real floating"]
     if type == "uniform":
-        return xp.asarray(
-            _random_sphere(shape, dim=c.c_ndim, surface=surface, rng=rng),
+        return _random_sphere(
+            shape,
+            dim=c.c_ndim,
+            xp=xp,
             device=device,
             dtype=dtype,
+            surface=surface,
+            rng=rng,
         )
     if type == "spherical":
         d = {
-            BranchingType.A: (0, 2 * xp.pi),
-            BranchingType.B: (0, xp.pi),
+            BranchingType.A: (0.0, 2 * xp.pi),
+            BranchingType.B: (0.0, xp.pi),
             BranchingType.BP: (-xp.pi / 2, xp.pi / 2),
-            BranchingType.C: (0, xp.pi / 2),
+            BranchingType.C: (0.0, xp.pi / 2),
         }
+        stream = xpr.RngStream(rng)
         result: dict[TSpherical | Literal["r"], Array] = {}
         for node in c.s_nodes:
             low, high = d[c.branching_types[node]]
-            result[node] = xp.asarray(
-                rng.uniform(low=low, high=high, size=shape), device=device, dtype=dtype
+            result[node] = xpr.uniform(
+                stream(), tuple(shape), low=low, high=high, xp=xp, device=device, dtype=dtype
             )
         if not surface:
-            result["r"] = xp.asarray(
-                rng.uniform(low=0, high=1, size=shape), device=device, dtype=dtype
+            result["r"] = xpr.uniform(
+                stream(), tuple(shape), low=0.0, high=1.0, xp=xp, device=device, dtype=dtype
             )
         return result
     raise ValueError(f"Invalid type {type}.")

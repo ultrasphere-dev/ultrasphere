@@ -174,9 +174,9 @@ Sampling random points uniformly from the unit ball:
 >>> c = us.create_spherical()
 >>> points_ball = us.random_ball(c, shape=(), xp=np, rng=rng)
 >>> points_ball
-array([0.12504754, 0.45095196, 0.32752147])
+array([ 0.64340291, -0.399292  ,  0.32798988])
 >>> np.linalg.vector_norm(points_ball)
-np.float64(0.5711960026239531)
+np.float64(0.8252143802586368)
 ```
 
 Sampling random points uniformly from the sphere (does not include interior points):
@@ -184,7 +184,7 @@ Sampling random points uniformly from the sphere (does not include interior poin
 ```python
 >>> points_sphere = us.random_ball(c, shape=(), xp=np, surface=True, rng=rng)
 >>> points_sphere
-array([-0.89670228, -0.44166441,  0.02928439])
+array([ 0.47712422, -0.35375019,  0.80449567])
 >>> np.linalg.vector_norm(points_sphere)
 np.float64(1.0)
 ```
