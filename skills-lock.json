@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "array-api": {
+      "commit": "283d7c1e0f98ff36cb0cf50a7845acaee024e5c3",
+      "computedHash": "2d571874a349b1209be3aa0ac8ff6efa8a145421bbfaac1e197708722b03991d",
+      "skillPath": "array-api/SKILL.md",
+      "source": "34j/skills",
+      "sourceType": "github"
+    },
+    "general": {
+      "commit": "283d7c1e0f98ff36cb0cf50a7845acaee024e5c3",
+      "computedHash": "c73ad46c3d782c4513178682c9a9529479d73065fe51f1b088f07bd20c182d52",
+      "skillPath": "general/SKILL.md",
+      "source": "34j/skills",
+      "sourceType": "github"
+    },
+    "python": {
+      "commit": "283d7c1e0f98ff36cb0cf50a7845acaee024e5c3",
+      "computedHash": "2cf4397b85d1207b638a19912993f10a81d8fa8a71f279533b456816cf62ebd7",
+      "skillPath": "python/SKILL.md",
+      "source": "34j/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
